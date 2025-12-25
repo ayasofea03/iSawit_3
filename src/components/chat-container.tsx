@@ -83,21 +83,32 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
     setUserMessage("");
   };
 
+  const defaultSuggestions = [
+    "Bila masa sesuai nak tuai buah sawit?",
+    "Macam mana nak jaga pokok sawit supaya hasil cantik?",
+    "Macam mana nak kawal rumput di kawasan sawit?",
+    "Apa cadangan untuk tingkatkan hasil sawit saya?",
+  ];
+
+  const suggestions =
+    messages[messages.length - 1]?.followUpPrompts?.slice(0, 4) ||
+    defaultSuggestions;
+
   return (
-    <div className="flex-1 flex flex-col bg-gray-100 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+    <div className="flex-1 flex flex-col bg-gradient-to-b from-white via-green-50 to-white max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <div className="flex-1 py-4">
         {messages.map((message, i) => {
           const { prompt, response, createTime, status } = message;
           return (
             <div key={i} className="flex items-end">
               <div className="flex flex-col space-y-2 w-full pb-2">
-                <div className="flex group items-end mr-4 px-4 py-2 rounded-lg inline-block bg-gray-200 text-gray-800 rounded-bl-none">
+                <div className="flex group items-end mr-4 px-4 py-2 rounded-lg inline-block bg-green-50 text-green-900 rounded-bl-none border border-green-100">
                   <div className="flex-1">
                     {prompt}
                     {message.id && (
                       <button
                         type="button"
-                        className="ml-2 font-bold text-xl text-red-600 opacity-60 group-hover:opacity-100"
+                        className="ml-2 font-bold text-xl text-green-700 opacity-60 group-hover:opacity-100"
                         aria-label="Delete message"
                         title="Delete message"
                         onClick={() => onMessageDelete(message.id || "")}
@@ -114,17 +125,17 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
                 </div>
 
                 {!status?.state && (
-                  <div className="text-gray-900 text-xs ml-4">Sending...</div>
+                  <div className="text-green-900 text-xs ml-4">Sending...</div>
                 )}
 
                 {status?.state === "PROCESSING" && (
-                  <div className="ml-4 px-4 py-2 rounded-lg inline-block rounded-br-none text-gray-900 bg-gradient-to-r from-blue-100 to-purple-100 to-gray-100 text-xs ml-4">
+                  <div className="ml-4 px-4 py-2 rounded-lg inline-block rounded-br-none text-green-900 bg-gradient-to-r from-green-50 via-emerald-50 to-green-100 text-xs ml-4">
                     Generating...
                   </div>
                 )}
 
                 {status?.error && (
-                  <div className="ml-4 px-4 py-2 rounded-lg inline-block bg-red-200 text-red-800 rounded-br-none">
+                  <div className="ml-4 px-4 py-2 rounded-lg inline-block bg-red-100 text-red-700 rounded-br-none">
                     {status.error}
                     {status?.updateTime && (
                       <div className="opacity-40 text-right text-xs mr-4 mt-2">
@@ -135,7 +146,7 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
                 )}
 
                 {response && (
-                  <div className="ml-4 px-4 py-2 rounded-lg inline-block bg-gradient-to-r from-blue-500 to-purple-500 to-gray-400 text-white rounded-br-none">
+                  <div className="ml-4 px-4 py-2 rounded-lg inline-block bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-br-none shadow">
                     <MarkdownContainer markdown={response} />
                     {status?.updateTime && (
                       <div className="text-gray-300 text-right text-xs mr-4 mt-2">
@@ -153,23 +164,21 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
       <div className="border-t border-gray-200 py-4">
         <form onSubmit={handleUserMessageSubmit}>
           <div className="items-center">
-            {messages[messages.length - 1]?.followUpPrompts
-              ?.slice(0, 4)
-              .map((sugestion) => (
-                <button
-                  key={sugestion}
-                  type="button"
-                  className="flex-1 mr-2 mb-2 bg-blue-100 hover:bg-blue-200 text-gray-700 px-4 py-2 rounded-md text-left"
-                  onClick={() => onMessageSubmit(sugestion)}
-                >
-                  {sugestion}
-                </button>
-              ))}
+            {suggestions.map((sugestion) => (
+              <button
+                key={sugestion}
+                type="button"
+                className="flex-1 mr-2 mb-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-4 py-2 rounded-md text-left border border-emerald-100"
+                onClick={() => onMessageSubmit(sugestion)}
+              >
+                {sugestion}
+              </button>
+            ))}
           </div>
           <div className="flex items-center mt-2">
             <input
               name="user-message"
-              className="flex-1 px-4 py-2 rounded-md text-gray-700 rounded-r-none"
+              className="flex-1 px-4 py-2 rounded-md text-gray-700 rounded-r-none border border-green-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-white/80"
               placeholder="Type a message..."
               value={userMessage}
               ref={userMessageAutoFocus}
@@ -177,7 +186,7 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
             />
             <button
               type="submit"
-              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md rounded-l-none"
+              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md rounded-l-none shadow-sm"
             >
               Send
             </button>
